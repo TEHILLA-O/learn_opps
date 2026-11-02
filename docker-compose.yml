@@ -1,0 +1,99 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: learnops
+      POSTGRES_PASSWORD: learnops
+      POSTGRES_DB: learnops
+    ports:
+      - "5432:5432"
+    volumes:
+      - learnops-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U learnops"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  lrs:
+    image: yetanalytics/lrsql:v0.9.9
+    ports:
+      - "8081:8080"
+    environment:
+      LRSQL_API_KEY_DEFAULT: learnops_lrs_key
+      LRSQL_API_SECRET_DEFAULT: learnops_lrs_secret
+      LRSQL_ADMIN_USER_DEFAULT: learnops
+      LRSQL_ADMIN_PASS_DEFAULT: learnops-lrs-demo
+      LRSQL_DB_NAME: db/lrsql.sqlite.db
+      LRSQL_SUPPORTED_VERSIONS: "1.0.3,2.0.0"
+    volumes:
+      - lrs-data:/lrsql/db
+
+  backend:
+    build: ./backend
+    environment:
+      LEARNOPS_ENV: development
+      LEARNOPS_SECRET_KEY: local-dev-only-change-me
+      LEARNOPS_PUBLIC_BASE_URL: http://localhost:5173
+      LEARNOPS_DATABASE_URL: postgresql+psycopg://learnops:learnops@postgres:5432/learnops
+      LEARNOPS_AUTO_SEED: "true"
+      LEARNOPS_DEV_LOGIN: "true"
+      LEARNOPS_DEV_LOGIN_SECRET: local-dev-only
+      LEARNOPS_BOOTSTRAP_TOKEN: local-bootstrap-token
+      LEARNOPS_COOKIE_SECURE: "false"
+      LEARNOPS_CORS_ORIGINS: http://localhost:5173
+      MOODLE_BROWSER_BASE: http://localhost:8080
+      MOODLE_SERVER_BASE: http://moodle
+      LRS_BASE_URL: http://lrs:8080
+      LRS_API_KEY: learnops_lrs_key
+      LRS_API_SECRET: learnops_lrs_secret
+      LRS_XAPI_VERSION: "2.0.0"
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+  moodle-db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: moodle-root-demo
+      MARIADB_DATABASE: moodle
+      MARIADB_USER: moodle
+      MARIADB_PASSWORD: moodle-demo-db-1
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --innodb-read-only-compressed=OFF
+    volumes:
+      - moodle-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  moodle:
+    image: moodlehq/moodle-php-apache:8.3
+    ports:
+      - "8080:80"
+    depends_on:
+      moodle-db:
+        condition: service_healthy
+    volumes:
+      - moodle-code:/var/www/html
+      - moodle-data:/var/www/moodledata
+      - ./moodle/bootstrap:/bootstrap:ro
+    environment:
+      MOODLE_DOCKER: "1"
+
+volumes:
+  learnops-pg:
+  lrs-data:
+  moodle-db:
+  moodle-code:
+  moodle-data:
