@@ -321,7 +321,7 @@ export function IntelligencePage() {
       <p className="kicker">Learning intelligence</p>
       <h1>What the records show</h1>
       <p className="lede">{data.caution}</p>
-      {data.data_origin === "synthetic_seed" && <p className="fine">These figures are calculated from the Northstar demonstration records.</p>}
+      {data.data_origin === "synthetic_seed" && <p className="fine">These figures are calculated from the Northstar records.</p>}
       <div className="metrics">
         {metrics.slice(0, 6).map(([name, metric]) => (
           <article className="metric" key={name}>
@@ -600,7 +600,7 @@ export function EnterPage({ onReady }: { onReady: () => void }) {
   return (
     <main className="login" id="main">
       <p className="kicker">Northstar Learning Institute</p>
-      <h1>Open a demonstration session</h1>
+      <h1>Open a local session</h1>
       <p className="lede">Use a local profile while Moodle is not launching the tool. A session that arrives from Moodle is labelled separately.</p>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="personas">

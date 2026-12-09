@@ -33,7 +33,7 @@ export function Shell({ me, children }: { me: Me; children: ReactNode }) {
     <>
       <a className="skip" href="#main">Skip to content</a>
       {me.session.source === "dev" && (
-        <div className="banner" role="status">Local demonstration session. This is not an LTI launch from Moodle.</div>
+        <div className="banner" role="status">Local session. This is not an LTI launch from Moodle.</div>
       )}
       {me.session.source === "lti" && (
         <div className="banner" role="status">Opened from the learning management system.</div>
@@ -87,7 +87,7 @@ export function Shell({ me, children }: { me: Me; children: ReactNode }) {
           <h2>{course?.code ?? "Course"}</h2>
           <p>{course?.summary}</p>
           {course?.data_origin === "synthetic_seed" && (
-            <p className="fine">Demonstration cohort stored in LearnOps. Live Moodle writes are labelled separately.</p>
+            <p className="fine">Cohort stored in LearnOps. Live Moodle writes are labelled separately.</p>
           )}
           <p>{ui.inspector}</p>
         </aside>
